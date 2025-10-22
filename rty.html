@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Παιχνίδι Μνήμης – Η Κωνσταντινούπολη</title>
+<style>
+  body {
+    font-family: "Comic Sans MS", "Arial", sans-serif;
+    background: linear-gradient(180deg, #cce5ff, #e6f2ff);
+    text-align: center;
+    padding: 20px;
+  }
+  h1 {
+    color: #004080;
+    text-shadow: 1px 1px #fff;
+  }
+  #game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 120px);
+    grid-gap: 15px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  .card {
+    width: 120px;
+    height: 120px;
+    background-color: #fff;
+    border-radius: 15px;
+    box-shadow: 2px 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    position: relative;
+  }
+  .card.flipped {
+    transform: rotateY(180deg);
+  }
+  .front, .back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 15px;
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .front {
+    background-color: #66b3ff;
+    color: white;
+  }
+  .back {
+    background-color: #fff;
+    color: #004080;
+    transform: rotateY(180deg);
+    direction: ltr; /* ✅ σωστή φορά ελληνικών */
+  }
+  #message {
+    margin-top: 25px;
+    font-size: 22px;
+    color: #006600;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<h1>🎯 Παιχνίδι Μνήμης – Η Κωνσταντινούπολη</h1>
+<p>Βρες τα σωστά ζευγάρια! Κάνε κλικ σε δύο κάρτες για να δεις αν ταιριάζουν.</p>
+<div id="game-board"></div>
+<div id="message"></div>
+
+<script>
+const pairs = [
+  ["🏰 ΤΕΙΧΗ", "ΟΧΥΡΩΣΗ"],
+  ["🏛️ ΑΓΟΡΑ", "ΕΡΓΑ ΤΕΧΝΗΣ"],
+  ["💧 ΚΡΗΝΕΣ", "ΝΕΡΟ"],
+  ["⛪ ΑΓΙΑ ΣΟΦΙΑ", "ΝΑΟΣ"],
+  ["🪙 ΚΩΝΣΤΑΝΤΙΝΟΣ", "ΑΥΤΟΚΡΑΤΟΡΑΣ"],
+  ["🧱 ΡΩΜΗ", "ΠΑΛΑΙΑ ΠΡΩΤΕΥΟΥΣΑ"]
+];
+
+let cards = [];
+pairs.forEach(pair => {
+  cards.push({text: pair[0], pairId: pair[0]});
+  cards.push({text: pair[1], pairId: pair[0]});
+});
+cards.sort(() => 0.5 - Math.random());
+
+const board = document.getElementById("game-board");
+cards.forEach((cardData, index) => {
+  const card = document.createElement("div");
+  card.classList.add("card");
+  card.dataset.pairId = cardData.pairId;
+
+  card.innerHTML = `
+    <div class="front">❓</div>
+    <div class="back">${cardData.text}</div>
+  `;
+
+  card.addEventListener("click", flipCard);
+  board.appendChild(card);
+});
+
+let flippedCards = [];
+let matched = 0;
+
+function flipCard() {
+  if (this.classList.contains("flipped") || flippedCards.length === 2) return;
+
+  this.classList.add("flipped");
+  flippedCards.push(this);
+
+  if (flippedCards.length === 2) {
+    const [first, second] = flippedCards;
+    if (first.dataset.pairId === second.dataset.pairId) {
+      matched += 1;
+      flippedCards = [];
+      if (matched === pairs.length) {
+        document.getElementById("message").innerHTML = "🎉 Μπράβο! Τα βρήκες όλα!";
+      }
+    } else {
+      setTimeout(() => {
+        first.classList.remove("flipped");
+        second.classList.remove("flipped");
+        flippedCards = [];
+      }, 1000);
+    }
+  }
+}
+</script>
+</body>
+</html>
